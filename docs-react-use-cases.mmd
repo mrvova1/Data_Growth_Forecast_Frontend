@@ -1,0 +1,36 @@
+flowchart LR
+    Guest[Гость]
+    Creator[Создатель]
+    API[(Веб-сервис факторов)]
+    S3[(Silo / MinIO)]
+
+    subgraph React[React SPA]
+      Feed([Просмотр ленты])
+      Tile([Просмотр плитки])
+      Filter([Фильтрация по коэффициенту роста])
+      Login([Вход / регистрация])
+      Add([Создание и публикация фактора])
+      Like([Постановка / отмена лайка])
+      Delete([Логическое удаление своего фактора])
+      Logout([Выход из системы])
+    end
+
+    Guest --> Feed
+    Guest --> Tile
+    Guest --> Filter
+    Guest --> Login
+    Creator --> Feed
+    Creator --> Tile
+    Creator --> Filter
+    Creator --> Add
+    Creator --> Like
+    Creator --> Delete
+    Creator --> Logout
+    Logout -.-> Guest
+    Feed --> API
+    Tile --> API
+    Filter --> API
+    Add --> API
+    Like --> API
+    Delete --> API
+    Add --> S3

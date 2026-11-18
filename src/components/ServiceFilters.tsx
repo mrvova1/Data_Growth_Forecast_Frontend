@@ -1,54 +1,36 @@
 import { Button, Form } from 'react-bootstrap';
 
 export interface ServiceFiltersProps {
-  category: string;
   minGrowth: string;
-  categories: string[];
-  onCategoryChange: (value: string) => void;
+  maxGrowth: string;
+  disabled?: boolean;
   onMinGrowthChange: (value: string) => void;
+  onMaxGrowthChange: (value: string) => void;
+  onApply: () => void;
   onReset: () => void;
 }
 
 export function ServiceFilters(props: ServiceFiltersProps) {
+  const min = Number(props.minGrowth || 1);
+  const max = Number(props.maxGrowth || 2);
   return (
-    <section className="filter-panel" aria-label="Фильтры услуг">
+    <section className="filter-panel" aria-label="Фильтр по коэффициенту роста">
       <div className="filter-panel__heading">
-        <div>
-          <div className="eyebrow">ФИЛЬТРАЦИЯ</div>
-          <h2>Фильтры услуг</h2>
-        </div>
-        <Button variant="link" className="reset-filter" onClick={props.onReset}>Сбросить</Button>
+        <div><div className="eyebrow">ФИЛЬТРАЦИЯ</div><h2>Коэффициент роста</h2></div>
+        <Button variant="link" className="reset-filter" onClick={props.onReset} disabled={props.disabled}>Сбросить</Button>
       </div>
-
-      <Form
-        className="filter-grid"
-        onSubmit={(event) => event.preventDefault()}
-      >
+      <div className="filter-grid filter-grid--sliders">
         <Form.Group>
-          <Form.Label>Тема</Form.Label>
-          <Form.Select value={props.category} onChange={(event) => props.onCategoryChange(event.currentTarget.value)}>
-            <option value="all">Все темы</option>
-            {props.categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </Form.Select>
+          <div className="range-heading"><Form.Label>Рост от</Form.Label><output>{min.toFixed(2)}</output></div>
+          <Form.Range min="1" max="2" step="0.01" value={min} onChange={(event) => props.onMinGrowthChange(event.currentTarget.value)} disabled={props.disabled} aria-label="Минимальный коэффициент роста" />
         </Form.Group>
-
         <Form.Group>
-          <Form.Label>Рост от</Form.Label>
-          <Form.Control
-            type="number"
-            min="1"
-            max="2"
-            step="0.01"
-            value={props.minGrowth}
-            onChange={(event) => props.onMinGrowthChange(event.currentTarget.value)}
-            placeholder="1.00"
-          />
+          <div className="range-heading"><Form.Label>Рост до</Form.Label><output>{max.toFixed(2)}</output></div>
+          <Form.Range min="1" max="2" step="0.01" value={max} onChange={(event) => props.onMaxGrowthChange(event.currentTarget.value)} disabled={props.disabled} aria-label="Максимальный коэффициент роста" />
         </Form.Group>
-      </Form>
+        <Button className="filter-search" variant="light" onClick={props.onApply} disabled={props.disabled} aria-label="Применить фильтр" title="Применить фильтр">⌕</Button>
+      </div>
+      <p className="filter-note">GET /api/services?growth_coefficient_min=…&growth_coefficient_max=…</p>
     </section>
   );
 }

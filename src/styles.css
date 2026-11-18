@@ -386,6 +386,37 @@ select {
   gap: 9px;
 }
 
+.filter-grid--sliders {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.range-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.range-heading output {
+  color: var(--sand);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-grid .form-range {
+  accent-color: var(--sand);
+}
+
+.filter-search {
+  width: 39px;
+  height: 36px;
+  border-radius: 10px !important;
+  color: #171a20 !important;
+  font-size: 25px !important;
+  line-height: 1 !important;
+}
+
 .filter-grid .form-label {
   margin-bottom: 4px;
   color: #c9cbd0;
@@ -466,15 +497,6 @@ select {
   border: 0;
 }
 
-.service-card__category {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 5px 7px;
-  border-radius: 999px;
-  font-size: 7px;
-  font-weight: 850;
-}
 
 .service-card__body {
   padding: 10px !important;
@@ -705,3 +727,178 @@ select {
     -webkit-line-clamp: 4;
   }
 }
+
+/* Lab 6: authentication, Redux Toolkit and API-backed service management. */
+.form-panel {
+  padding: 16px;
+  border: 1px solid rgba(231, 217, 189, .24);
+  border-radius: 18px;
+  background: #191d24;
+}
+
+.form-panel .form-label {
+  margin-bottom: 5px;
+  color: #d8d2c6;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.form-panel .form-control,
+.form-panel .form-select {
+  border: 1px solid #444a55;
+  border-radius: 10px;
+  background: #c6c9d1;
+  color: #111419;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.form-panel .form-control:focus,
+.form-panel .form-select:focus {
+  border-color: var(--sand);
+  box-shadow: 0 0 0 2px rgba(231, 217, 189, .16);
+}
+
+.form-panel textarea.form-control {
+  resize: vertical;
+}
+
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.auth-switch .btn {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.form-hint,
+.guest-hint {
+  margin: 12px 2px 0;
+  color: #a6abb4;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.step-label {
+  margin-bottom: 12px;
+  color: #d8c8a6;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.step-divider {
+  height: 1px;
+  margin: 18px 0;
+  background: rgba(231, 217, 189, .18);
+}
+
+.two-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.source-note {
+  margin: -5px 2px 9px;
+  color: #9da3ac;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.filter-note {
+  margin: 8px 0 0;
+  color: #9da3ac;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.service-card__link {
+  display: block;
+  color: inherit;
+}
+
+.service-card__actions {
+  padding: 0 10px 10px;
+}
+
+.service-card__actions .btn {
+  width: 100%;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.feed-like {
+  padding: 2px 0 2px 8px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  text-decoration: none !important;
+  text-shadow: 0 1px 6px #000;
+}
+
+.feed-like:disabled {
+  opacity: .68;
+}
+
+.request-overlay {
+  position: absolute;
+  z-index: 18;
+  inset: 68px 0 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(8, 10, 13, .78);
+  color: var(--sand);
+  font-size: 10px;
+  font-weight: 800;
+  backdrop-filter: blur(3px);
+}
+
+.request-overlay .spinner-border {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+.bottom-nav__item:disabled,
+.bottom-nav__item.disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+@media (max-width: 370px) {
+  .form-panel {
+    padding: 12px;
+  }
+
+  .two-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .filter-grid--sliders { grid-template-columns: 1fr 1fr auto; gap: 6px; }
+  .filter-search { width: 34px; }
+}
+
+.add-media-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 10px;
+  border: 1px solid rgba(231, 217, 189, .25);
+  border-radius: 12px;
+  object-fit: contain;
+  background: #111419;
+}
+.add-media-preview--video { aspect-ratio: 9 / 16; max-height: 320px; }

@@ -1,0 +1,776 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Прогноз роста объёма данных — backend SPA_backend_swagger",
+    "version": "1.0",
+    "description": "Снимок контракта, сверенный с кодом ветки SPA_backend_swagger. Для фактической кодогенерации используется GET /openapi.json работающего FastAPI."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "REST API",
+      "description": "Методы работы с факторами роста"
+    },
+    {
+      "name": "Пользователи",
+      "description": "Регистрация и Redis-backed cookie session"
+    }
+  ],
+  "paths": {
+    "/api/services": {
+      "get": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesList",
+        "summary": "Список опубликованных факторов",
+        "description": "Возвращает list[ServiceOut] напрямую, без {status,data}. Опциональная cookie session_id заполняет is_creator и is_liked.",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "growth_coefficient_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "growth_coefficient_max",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Массив опубликованных факторов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceOut"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Минимум коэффициента больше максимума"
+          },
+          "422": {
+            "description": "Ошибка параметров"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesCreate",
+        "summary": "Создать черновик",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "growth_factor_name",
+                  "image_file",
+                  "video_file"
+                ],
+                "properties": {
+                  "growth_factor_name": {
+                    "type": "string"
+                  },
+                  "image_file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "video_file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "DraftOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректное название/файл"
+          },
+          "401": {
+            "description": "Требуется сессия"
+          },
+          "409": {
+            "description": "Черновик уже существует"
+          },
+          "415": {
+            "description": "Неверный MIME-тип"
+          },
+          "502": {
+            "description": "Ошибка MinIO/БД"
+          }
+        }
+      }
+    },
+    "/api/services/draft": {
+      "get": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesDraft",
+        "summary": "Черновик текущего пользователя",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DraftOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется сессия"
+          },
+          "404": {
+            "description": "Черновик отсутствует"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesPublishDraft",
+        "summary": "Опубликовать черновик",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ServiceOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется сессия"
+          },
+          "404": {
+            "description": "Черновик отсутствует"
+          },
+          "422": {
+            "description": "Ошибка валидации PublishIn"
+          }
+        }
+      }
+    },
+    "/api/services/feed": {
+      "get": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesFeedFirst",
+        "summary": "Первый фактор ленты",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Опубликованных факторов нет"
+          }
+        }
+      }
+    },
+    "/api/services/feed/{service_id}": {
+      "get": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesFeedById",
+        "summary": "Фактор по id или следующий",
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "next",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "description": "При next=true возвращает следующий ID; если следующего нет, backend возвращает первый опубликованный фактор.",
+        "responses": {
+          "200": {
+            "description": "ServiceOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный id"
+          },
+          "404": {
+            "description": "Фактор не найден"
+          }
+        }
+      }
+    },
+    "/api/services/{service_id}": {
+      "delete": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesDelete",
+        "summary": "Логически удалить свой фактор",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Удалён статусом `удален`, тело отсутствует"
+          },
+          "401": {
+            "description": "Требуется сессия"
+          },
+          "404": {
+            "description": "Фактор не найден или не принадлежит пользователю"
+          }
+        }
+      }
+    },
+    "/api/services/{service_id}/like": {
+      "post": {
+        "tags": [
+          "REST API"
+        ],
+        "operationId": "servicesLike",
+        "summary": "Поставить/снять лайк",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LikeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "LikeOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется сессия"
+          },
+          "404": {
+            "description": "Фактор не найден"
+          }
+        }
+      }
+    },
+    "/api/users/register": {
+      "post": {
+        "tags": [
+          "Пользователи"
+        ],
+        "operationId": "usersRegister",
+        "summary": "Регистрация",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegisterIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "UserOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Логин уже существует"
+          },
+          "422": {
+            "description": "Ошибка валидации"
+          }
+        }
+      }
+    },
+    "/api/users/login": {
+      "post": {
+        "tags": [
+          "Пользователи"
+        ],
+        "operationId": "usersLogin",
+        "summary": "Вход: Redis session + HttpOnly cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MessageOut; Set-Cookie: session_id (HttpOnly, SameSite=Lax)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Неверный логин/пароль"
+          }
+        }
+      }
+    },
+    "/api/users/logout": {
+      "post": {
+        "tags": [
+          "Пользователи"
+        ],
+        "operationId": "usersLogout",
+        "summary": "Выход: удалить Redis session и cookie",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MessageOut; Set-Cookie очищает session_id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "Пользователи"
+        ],
+        "operationId": "usersMe",
+        "summary": "Текущий пользователь",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UserOut напрямую",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется сессия"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session_id"
+      }
+    },
+    "schemas": {
+      "ServiceOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "growth_factor_name",
+          "created_at",
+          "likes_count",
+          "is_creator",
+          "is_liked"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "growth_factor_name": {
+            "type": "string"
+          },
+          "growth_factor_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "video_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "growth_coefficient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "storage_impact_coefficient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "formed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "likes_count": {
+            "type": "integer",
+            "default": 0
+          },
+          "is_creator": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "is_liked": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "DraftOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "growth_factor_name",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "growth_factor_name": {
+            "type": "string"
+          },
+          "growth_factor_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "video_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "growth_coefficient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "storage_impact_coefficient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublishIn": {
+        "type": "object",
+        "required": [
+          "growth_factor_description",
+          "growth_coefficient",
+          "storage_impact_coefficient"
+        ],
+        "properties": {
+          "growth_factor_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "growth_coefficient": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "storage_impact_coefficient": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          }
+        }
+      },
+      "LikeIn": {
+        "type": "object",
+        "required": [
+          "like"
+        ],
+        "properties": {
+          "like": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "LikeOut": {
+        "type": "object",
+        "required": [
+          "like",
+          "likes_count"
+        ],
+        "properties": {
+          "like": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "likes_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "UserRegisterIn": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 50
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 128
+          }
+        }
+      },
+      "UserLoginIn": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "UserOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "username"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "MessageOut": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

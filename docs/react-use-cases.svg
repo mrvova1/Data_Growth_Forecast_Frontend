@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img" aria-labelledby="title desc">
+  <title id="title">Диаграмма прецедентов интерфейса React</title>
+  <desc id="desc">Гость просматривает ленту и плитку, фильтрует факторы и входит. Создатель дополнительно добавляет, публикует, оценивает и удаляет собственные факторы, а также выходит из системы.</desc>
+  <rect width="1400" height="940" fill="#ffffff"/>
+  <defs>
+    <style>
+      .sys{fill:#fff;stroke:#222;stroke-width:3}.uc{fill:#f7f7f7;stroke:#222;stroke-width:2.5}
+      .actor{stroke:#222;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .edge{stroke:#555;stroke-width:2.2;fill:none}.t{font-family:Arial,sans-serif;fill:#111}
+      .h{font-size:28px;font-weight:700}.a{font-size:24px;font-weight:600}.u{font-size:21px;text-anchor:middle}
+      .note{font-size:18px;fill:#555}
+    </style>
+  </defs>
+  <rect x="250" y="75" width="900" height="815" rx="12" class="sys"/>
+  <text x="700" y="115" text-anchor="middle" class="t h">React SPA — интерфейс факторов роста</text>
+
+  <!-- actors -->
+  <g class="actor">
+    <circle cx="125" cy="330" r="27"/>
+    <path d="M125 357 L125 445 M80 390 L170 390 M125 445 L85 510 M125 445 L165 510"/>
+    <circle cx="1275" cy="330" r="27"/>
+    <path d="M1275 357 L1275 445 M1230 390 L1320 390 M1275 445 L1235 510 M1275 445 L1315 510"/>
+  </g>
+  <text x="125" y="555" text-anchor="middle" class="t a">Гость</text>
+  <text x="1275" y="555" text-anchor="middle" class="t a">Создатель</text>
+
+  <!-- use cases -->
+  <g class="uc">
+    <ellipse cx="470" cy="210" rx="165" ry="48"/>
+    <ellipse cx="850" cy="210" rx="165" ry="48"/>
+    <ellipse cx="470" cy="335" rx="165" ry="48"/>
+    <ellipse cx="850" cy="335" rx="165" ry="48"/>
+    <ellipse cx="660" cy="460" rx="165" ry="48"/>
+    <ellipse cx="470" cy="585" rx="165" ry="48"/>
+    <ellipse cx="850" cy="585" rx="165" ry="48"/>
+    <ellipse cx="470" cy="710" rx="165" ry="48"/>
+    <ellipse cx="850" cy="710" rx="165" ry="48"/>
+    <ellipse cx="660" cy="815" rx="165" ry="48"/>
+  </g>
+  <g class="t u">
+    <text x="470" y="218">Просмотреть ленту</text>
+    <text x="850" y="218">Просмотреть плитку</text>
+    <text x="470" y="343">Фильтровать факторы</text>
+    <text x="850" y="343">Открыть карточку</text>
+    <text x="660" y="468">Войти / зарегистрироваться</text>
+    <text x="470" y="593">Создать черновик</text>
+    <text x="850" y="593">Опубликовать фактор</text>
+    <text x="470" y="718">Поставить / убрать лайк</text>
+    <text x="850" y="718">Удалить свой фактор</text>
+    <text x="660" y="823">Выйти из системы</text>
+  </g>
+
+
+  <!-- guest links -->
+  <g class="edge">
+    <path d="M152 330 L305 210"/><path d="M152 340 L685 210"/>
+    <path d="M152 355 L305 335"/><path d="M152 365 L685 335"/>
+    <path d="M152 380 L495 460"/>
+  </g>
+  <!-- creator links -->
+  <g class="edge">
+    <path d="M1248 330 L1015 210"/><path d="M1248 340 L1015 335"/>
+    <path d="M1248 355 L825 460"/><path d="M1248 370 L635 585"/>
+    <path d="M1248 380 L1015 585"/><path d="M1248 395 L635 710"/>
+    <path d="M1248 405 L1015 710"/><path d="M1248 420 L825 815"/>
+  </g>
+</svg>
