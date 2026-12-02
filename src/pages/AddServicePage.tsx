@@ -189,7 +189,7 @@ export function AddServicePage() {
             <div className="publication-result__icon" aria-hidden="true">✓</div>
             <h2>Фактор опубликован</h2>
             <p>«{name}» переведён из состояния «Черновик» в состояние «Опубликован».</p>
-            <Button as={Link} to="/tile" className="btn-sand">Перейти к факторам</Button>
+            <Link to="/tile" className="btn btn-sand">Перейти к факторам</Link>
           </div>
         )}
 
