@@ -1,36 +1,28 @@
 flowchart LR
-    Guest[Гость]
-    Creator[Создатель]
-    API[(Веб-сервис факторов)]
-    S3[(Silo / MinIO)]
-
-    subgraph React[React SPA]
-      Feed([Просмотр ленты])
-      Tile([Просмотр плитки])
-      Filter([Фильтрация по коэффициенту роста])
-      Login([Вход / регистрация])
-      Add([Создание и публикация фактора])
-      Like([Постановка / отмена лайка])
-      Delete([Логическое удаление своего фактора])
-      Logout([Выход из системы])
+    Admin["Администраторы БД"]
+    subgraph System["Приложение «Прогноз роста объёма данных»"]
+      U1(["Нажать «Лента»"])
+      U2(["Нажать «Плитка»"])
+      U3(["Нажать «Подробнее»"])
+      U4(["Нажать «Применить фильтр»"])
+      U5(["Нажать «Сбросить»"])
+      U6(["Нажать «Вход»"])
+      U7(["Нажать «Регистрация»"])
+      U8(["Нажать «Создать черновик»"])
+      U9(["Нажать «Опубликовать фактор»"])
+      U10(["Нажать «Лайк / Убрать лайк»"])
+      U11(["Нажать «Удалить»"])
+      U12(["Нажать «Выход»"])
     end
-
-    Guest --> Feed
-    Guest --> Tile
-    Guest --> Filter
-    Guest --> Login
-    Creator --> Feed
-    Creator --> Tile
-    Creator --> Filter
-    Creator --> Add
-    Creator --> Like
-    Creator --> Delete
-    Creator --> Logout
-    Logout -.-> Guest
-    Feed --> API
-    Tile --> API
-    Filter --> API
-    Add --> API
-    Like --> API
-    Delete --> API
-    Add --> S3
+    Admin --- U1
+    Admin --- U2
+    Admin --- U3
+    Admin --- U4
+    Admin --- U5
+    Admin --- U6
+    Admin --- U7
+    Admin --- U8
+    Admin --- U9
+    Admin --- U10
+    Admin --- U11
+    Admin --- U12

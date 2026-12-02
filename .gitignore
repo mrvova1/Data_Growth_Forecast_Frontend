@@ -2,6 +2,19 @@ node_modules/
 dist/
 .vite/
 .env
+.env.*
+!.env.example
 .DS_Store
 
 *.tsbuildinfo
+
+# Local HTTPS certificates and mkcert CA files must never be committed.
+*.key
+*.crt
+*.pem
+certs/
+.local-certs/
+
+
+# Local HTTPS certificate authority and server keys (never commit these).
+.cert/

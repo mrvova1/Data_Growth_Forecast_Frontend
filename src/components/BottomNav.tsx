@@ -7,6 +7,7 @@ import { resetFilters } from '../store/filtersSlice';
 import { authRequestFailed, authRequestFinished, authRequestStarted, logoutSucceeded } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { clearPrivateServices } from '../store/servicesSlice';
+import { IS_STATIC_DEMO } from '../config/runtime';
 
 interface BottomNavProps {
   disabled?: boolean;
@@ -61,7 +62,11 @@ export function BottomNav({ disabled = false }: BottomNavProps) {
         <Nav.Link as={Link} to="/tile" active={tileActive} className="bottom-nav__item" disabled={disabled || authLoading}>
           <span className="nav-symbol" aria-hidden="true">▦</span><span>Плитка</span>
         </Nav.Link>
-        {isAuthenticated ? (
+        {IS_STATIC_DEMO ? (
+          <Nav.Link as="span" active={false} className="bottom-nav__item bottom-nav__item--demo" disabled aria-disabled="true" title="GitHub Pages работает в демонстрационном режиме mock">
+            <span className="nav-symbol" aria-hidden="true">◈</span><span>Mock</span>
+          </Nav.Link>
+        ) : isAuthenticated ? (
           <Nav.Link as="button" onClick={() => void logout()} active={false} className="bottom-nav__item" disabled={disabled || authLoading}>
             <span className="nav-symbol" aria-hidden="true">↪</span><span>{authLoading ? <Spinner animation="border" size="sm" /> : 'Выход'}</span>
           </Nav.Link>

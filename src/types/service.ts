@@ -15,28 +15,33 @@ export type ApiEnvelop<T = unknown> = ApiEnvelope<T>;
 export interface BackendServiceDto {
   id: number;
   growth_factor_name: string;
-  growth_factor_description: string | null;
-  image_url: string | null;
-  video_url: string | null;
-  growth_coefficient: number | null;
-  storage_impact_coefficient: number | null;
+  growth_factor_description?: string | null;
+  image_url?: string | null;
+  video_url?: string | null;
+  growth_coefficient?: number | null;
+  storage_impact_coefficient?: number | null;
   created_at: string;
-  formed_at: string | null;
-  likes_count: number;
-  is_creator: 0 | 1;
-  is_liked: 0 | 1;
+  formed_at?: string | null;
+  likes_count?: number;
+  is_creator?: number;
+  is_liked?: number;
 }
 
 /** Exact DTO returned by the backend's DraftOut model. */
 export interface BackendDraftDto {
   id: number;
   growth_factor_name: string;
-  growth_factor_description: string | null;
-  image_url: string | null;
-  video_url: string | null;
-  growth_coefficient: number | null;
-  storage_impact_coefficient: number | null;
+  growth_factor_description?: string | null;
+  image_url?: string | null;
+  video_url?: string | null;
+  growth_coefficient?: number | null;
+  storage_impact_coefficient?: number | null;
   created_at: string;
+  // Optional fields are absent from DraftOut but present on ServiceOut.
+  formed_at?: string | null;
+  likes_count?: number;
+  is_creator?: number;
+  is_liked?: number;
 }
 
 /** Normalized view model used by React cards, feed and draft editor. */

@@ -1,0 +1,33 @@
+sequenceDiagram
+    actor Admin as Администраторы БД
+    participant UI as AddServicePage
+    participant Store as Redux servicesSlice
+    participant Api as Generated Axios API
+    participant Proxy as Node.js HTTPS proxy
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant S3 as MinIO
+    UI->>Store: fetchDraft()
+    Store->>Api: GET /api/services/draft
+    Api->>Proxy: HTTPS same-origin /api
+    Proxy->>API: HTTP GET /api/services/draft
+    API->>DB: Найти черновик текущего пользователя
+    DB-->>API: DraftOut или 404
+    API-->>UI: Показать новый фактор или черновик
+    Admin->>UI: Нажать «Создать черновик»
+    UI->>Store: createServiceDraft(FormData)
+    Store->>Api: POST /api/services (multipart)
+    Api->>Proxy: HTTPS POST /api/services
+    Proxy->>API: HTTP POST /api/services
+    API->>S3: Сохранить изображение и видео
+    API->>DB: Создать growth_factors со статусом «черновик»
+    API-->>UI: DraftOut
+    UI-->>Admin: Статус «Черновик»
+    Admin->>UI: Нажать «Опубликовать фактор»
+    UI->>Store: publishServiceDraft(JSON)
+    Store->>Api: PUT /api/services/draft
+    Api->>Proxy: HTTPS PUT /api/services/draft
+    Proxy->>API: HTTP PUT /api/services/draft
+    API->>DB: Обновить описание, коэффициенты и статус
+    API-->>UI: ServiceOut
+    UI-->>Admin: Статус «Опубликован»

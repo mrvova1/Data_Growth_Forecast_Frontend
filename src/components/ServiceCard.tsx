@@ -14,7 +14,7 @@ export function ServiceCard({ service, canManage = false, busy = false, onDelete
   const imageSource = getImageSource(service.image_url);
   return (
     <Card className="service-card h-100">
-      <Link to={`/feed/${service.id}`} className="service-card__link text-decoration-none">
+      <Link to={`/feed/${service.id}`} state={{ returnTo: '/tile' }} className="service-card__link text-decoration-none" aria-label={`Подробнее: ${service.growth_factor_name}`} >
         <div className="service-card__image-wrap">
           <Card.Img
             variant="top"
@@ -38,6 +38,7 @@ export function ServiceCard({ service, canManage = false, busy = false, onDelete
             <div><span>РОСТ</span><strong>×{service.growth_coefficient?.toFixed(2) ?? '—'}</strong></div>
             <div><span>ВЛИЯНИЕ</span><strong>×{service.storage_impact_coefficient?.toFixed(2) ?? '—'}</strong></div>
           </div>
+          <span className="service-card__details">Подробнее <span aria-hidden="true">→</span></span>
         </Card.Body>
       </Link>
       {canManage && service.is_creator === 1 && (

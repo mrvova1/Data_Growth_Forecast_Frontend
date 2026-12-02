@@ -21,9 +21,9 @@ export interface BodyCreateServiceApiServicesPost {
   /** Growth Factor Name */
   growth_factor_name: string;
   /** Image File */
-  image_file: string;
+  image_file: File;
   /** Video File */
-  video_file: string;
+  video_file: File;
 }
 
 /** Body_delete_growth_factor_post_growth_factor_delete_post */
@@ -73,12 +73,19 @@ export interface HTTPValidationError {
 
 /** LikeIn */
 export interface LikeIn {
+  /** Like */
+  like: 0 | 1;
+}
+
+/** LikeOut */
+export interface LikeOut {
+  /** Like */
+  like: 0 | 1;
   /**
-   * Like
+   * Likes Count
    * @min 0
-   * @max 1
    */
-  like: number;
+  likes_count: number;
 }
 
 /** PublishIn */
@@ -367,8 +374,8 @@ export class HttpClient<SecurityDataType = unknown> {
 }
 
 /**
- * @title Прогноз роста объёма данных — ЛР4
- * @version 1.0
+ * @title Прогноз роста объёма данных
+ * @version 1.1
  * @baseUrl /api
  */
 export class Api<
@@ -511,7 +518,7 @@ export class Api<
       data: LikeIn,
       params: RequestParams = {},
     ) =>
-      this.request<any, HTTPValidationError>({
+      this.request<LikeOut, HTTPValidationError>({
         path: `/services/${serviceId}/like`,
         method: "POST",
         body: data,

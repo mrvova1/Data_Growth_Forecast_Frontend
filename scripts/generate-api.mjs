@@ -71,7 +71,7 @@ filtered.tags = (filtered.tags ?? []).filter((tag) => tag.name === 'REST API');
 try {
   await writeFile(generatedInput, JSON.stringify(filtered, null, 2), 'utf8');
   await generateApi({
-    name: 'BackendServicesApi.ts',
+    name: 'Api.ts',
     output,
     input: generatedInput,
     httpClientType: 'axios',
@@ -83,6 +83,56 @@ try {
     singleHttpClient: false,
     cleanOutput: false,
   });
+
+  // swagger-typescript-api may represent FastAPI multipart binary fields as
+  // `string`. Convert the two actual UploadFile fields to File so FormData
+  // generation remains type-safe and appends binary file bodies, not paths.
+  const generatedApiFile = resolve(output, 'Api.ts');
+  let generatedApi = await readFile(generatedApiFile, 'utf8');
+  const createServiceInterface = /(export interface BodyCreateServiceApiServicesPost \{[\s\S]*?\n\})/;
+  const match = generatedApi.match(createServiceInterface);
+  if (!match) {
+    throw new Error('В сгенерированном Swagger-клиенте не найдена схема multipart POST /services.');
+  }
+
+  let typedUploadInterface = match[1];
+
+// FastAPI UploadFile должен генерироваться как File.
+// Не привязываемся к исходному типу, который выбрал Swagger Generator.
+function forceFileType(interfaceText, fieldName) {
+  const pattern = new RegExp(
+    `(^[ \\t]*${fieldName})\\??([ \\t]*:[ \\t]*)[^;]+;`,
+    'm'
+  );
+
+  if (!pattern.test(interfaceText)) {
+    throw new Error(
+      `Поле ${fieldName} не найдено в multipart-интерфейсе API.`
+    );
+  }
+
+  return interfaceText.replace(pattern, '$1$2File;');
+}
+
+typedUploadInterface = forceFileType(
+  typedUploadInterface,
+  'image_file'
+);
+
+typedUploadInterface = forceFileType(
+  typedUploadInterface,
+  'video_file'
+);
+
+generatedApi = generatedApi.replace(
+  match[1],
+  typedUploadInterface
+);
+
+await writeFile(generatedApiFile, generatedApi, 'utf8');
+  generatedApi = generatedApi.replace(match[1], typedUploadInterface);
+  await writeFile(generatedApiFile, generatedApi, 'utf8');
+
   console.log(`Сгенерировано ${generatedCount} методов REST API из ${openApiUrl}`);
   console.log('Авторизация /users/* исключена из кодогенерации и остаётся на прямом Axios.');
 } finally {

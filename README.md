@@ -1,4 +1,4 @@
-# Лабораторная работа №6 — React SPA, Redux Toolkit и Axios
+# Лабораторные работы №6–7 — React SPA, Redux Toolkit, Axios, PWA и HTTPS
 
 **Backend:** [ветка `SPA_backend_swagger`](https://github.com/mrvova1/Data_Growth_Forecast/tree/SPA_backend_swagger). Контракт frontend сверяется с исходниками этой ветки, а клиент сервисных методов генерируется из её живого `/openapi.json`.
 
@@ -7,7 +7,7 @@
 **Цель:** завершение интерфейса пользователя в React.
 **Стек по ТЗ:** React 19.3.0, TypeScript 7.0.2, Vite 8.3.4, Redux Toolkit 2.13.0 (с redux-thunk), Axios 1.20.0, React-Bootstrap 2.10.10, React Router, swagger-typescript-api.
 
-> Объём этой ЛР — SPA, описанная в пунктах 4.5–4.6 и функциональных требованиях 5.2–5.6. PWA, Tauri и развёртывание из пункта 4.7 относятся к отдельному этапу и здесь не заявляются как реализованные.
+В этом комплекте сохранена нумерация из задания, присланного пользователем: исправления ЛР‑6 и PWA/Pages/HTTPS-блок, названный в задании ЛР‑7. В текущей публичной редакции `iu5git/Web` 2026 распределение другое: ЛР‑6 — подключение backend и CLIP image-search; ЛР‑7 — интерфейс заявок, авторизация и модерация; ЛР‑8 — Redux-фильтры, адаптивность, PWA, GitHub Pages и Tauri (Tauri в задании ЛР‑7 не требуется и не реализован). Перед сдачей название и нумерацию нужно сверить с вариантом преподавателя.
 
 ## 1. Запуск
 
@@ -16,7 +16,9 @@
 ```bash
 # в репозитории backend, ветка SPA_backend_swagger
 pip install -r requirements.txt
+cp .env.example .env
 docker compose up -d
+alembic upgrade head
 python main.py
 
 # в каталоге frontend
@@ -26,13 +28,15 @@ npm run generate-api
 npm run dev
 ```
 
-Backend должен быть запущен до `npm run generate-api`: скрипт получает реальный Swagger по `OPENAPI_URL`, выбирает только tag `REST API` и генерирует клиент для методов факторов. Открыть `http://localhost:3000`. Swagger backend доступен на `http://127.0.0.1:8000/docs`. Скрипт проверяет наличие всех восьми ожидаемых операций и останавливается с ошибкой, если backend контракт изменился.
+Открыть `https://localhost:3000`. При первом запуске `vite-plugin-mkcert` может запросить установку локального корневого сертификата. Для работы на телефоне сертификат CA нужно дополнительно установить на телефон — см. `docs/lab7-setup.md`.
+
+Backend должен быть запущен до `npm run generate-api`: скрипт получает реальный Swagger по `OPENAPI_URL`, выбирает только tag `REST API` и генерирует клиент для методов факторов. Swagger backend доступен на `http://127.0.0.1:8000/docs`; браузер обращается к нему через HTTPS-origin Vite по `/api`. Скрипт проверяет наличие всех восьми ожидаемых операций и останавливается с ошибкой, если backend контракт изменился.
 
 Параметры `.env`:
 
 ```dotenv
 VITE_API_TARGET=http://127.0.0.1:8000
-VITE_S3_TARGET=http://localhost:9000
+VITE_S3_TARGET=http://127.0.0.1:9000
 OPENAPI_URL=http://127.0.0.1:8000/openapi.json
 ```
 
@@ -69,12 +73,13 @@ npm run preview
 
 ### 2.4. Добавление — `/add`
 
-Страница доступна создателю после входа и состоит из двух шагов:
+Экран показывает **одно текущее состояние**, а не две формы одновременно. В верхней части отображается статус записи: `Новая запись`, `Черновик` или `Опубликован`.
 
-1. Название фактора, изображение и короткое видео; кнопка «Далее» создаёт черновик `POST /api/services` (`multipart/form-data`).
-2. Описание, коэффициент роста и коэффициент влияния на объём; кнопка «Опубликовать фактор» завершает черновик через `PUT /api/services/draft`.
+- В состоянии `Новая запись` пользователь вводит название и выбирает изображение и короткое видео. Кнопка `Создать черновик` вызывает `POST /api/services` (`multipart/form-data`).
+- После успешного ответа форма создания скрывается. Отображается только сохранённый черновик и форма его публикации: описание, коэффициент роста, коэффициент влияния на объём. Кнопка `Опубликовать фактор` вызывает `PUT /api/services/draft`.
+- После успешной публикации показывается статус `Опубликован` и кнопка перехода к факторам.
 
-При открытии страницы запрашивается черновик текущего пользователя через `GET /api/services/draft`. Ответ `404` означает штатное отсутствие черновика и отображается как пустое состояние. После создания черновика название и медиафайлы зафиксированы; на шаге публикации редактируются описание и коэффициенты. Изменение названия/файлов после создания черновика не реализовано, поскольку для него нужен отдельный endpoint обновления черновика.
+При открытии страницы запрашивается черновик текущего пользователя через `GET /api/services/draft`. Ответ `404` означает штатное отсутствие черновика. Название и медиафайлы после создания не редактируются: для этого в backend нет отдельного endpoint обновления.
 
 ## 3. Redux Toolkit
 
@@ -92,13 +97,13 @@ Store содержит три slice:
 
 ## 4. Axios и кодогенерация Swagger
 
-`scripts/generate-api.mjs` получает OpenAPI непосредственно из запущенного backend (`OPENAPI_URL`, по умолчанию `http://127.0.0.1:8000/openapi.json`). Скрипт оставляет только операции с backend-тегом `REST API`, задаёт стабильные `operationId` и генерирует Axios-клиент `src/api/generated/BackendServicesApi.ts`. Обёртка `src/api/generated/Api.ts` предоставляет типизированные методы для thunk в `src/store/servicesSlice.ts`.
+`scripts/generate-api.mjs` получает OpenAPI непосредственно из запущенного backend (`OPENAPI_URL`, по умолчанию `http://127.0.0.1:8000/openapi.json`). Скрипт оставляет только операции с backend-тегом `REST API`, задаёт стабильные `operationId` и генерирует Axios-клиент `src/api/generated/Api.ts`, который напрямую импортируется в `src/api/index.ts` и используется thunk в `src/store/servicesSlice.ts`.
 
 ```bash
 npm run generate-api
 ```
 
-Авторизационные маршруты с тегом `Пользователи` исключены из генерации. Они вызываются отдельным Axios-клиентом `src/api/authApi.ts`, использующим `withCredentials: true`. Cookie `session_id` передаётся браузером автоматически; вручную формировать заголовок `Authorization: Bearer` не нужно. Сервисные thunk используют только сгенерированный Axios-клиент для backend-запросов; mock-коллекция загружается через Axios внутри тех же thunk только в гостевом offline-сценарии.
+Авторизационные маршруты с тегом `Пользователи` исключены из генерации. Они вызываются отдельным Axios-клиентом `src/api/authApi.ts`, использующим `withCredentials: true`. Cookie `session_id` передаётся браузером автоматически; вручную формировать заголовок `Authorization: Bearer` не нужно. Сервисные thunk используют сгенерированный Axios-клиент для backend-запросов; mock-коллекция загружается через Axios внутри тех же thunk в двух случаях: статическая сборка GitHub Pages и гостевой offline-fallback локальной сборки.
 
 ## 5. Прокси и media
 
@@ -111,32 +116,27 @@ npm run generate-api
 
 ## 6. Диаграмма прецедентов React-интерфейса
 
-Диаграмма прецедентов UML подготовлена в векторном формате `docs/react-use-cases.svg`; исходная схема Mermaid также сохранена в `docs-react-use-cases.mmd`.
+Диаграммы построены в одном редактируемом файле diagrams.net: `docs/Data_Growth_Forecast_Diagrams.drawio` (6 страниц: прецеденты, ER, классы/компоненты, две последовательности, deployment). Экспортированные SVG/PNG используются для вставки в отчёт. Диаграмма прецедентов использует одного актёра `Администраторы БД`; названия прецедентов соответствуют действиям интерфейса. Переключатель `Регистрация` действительно находится на странице `/login` рядом с `Вход`.
 
 ![Диаграмма прецедентов React SPA](docs/react-use-cases.svg)
 
-## 7. Порядок скриншотов для защиты
+Исходник всех диаграмм для редактирования: [`Data_Growth_Forecast_Diagrams.drawio`](docs/Data_Growth_Forecast_Diagrams.drawio).
 
-| № | Что показать | Где открыть |
-|---:|---|---|
-| 1 | Mock-лента без запущенного сервиса | `/feed`, backend остановлен; DevTools → Network |
-| 2 | Mock-плитка без запущенного сервиса | `/tile`, DevTools → Network → `mock/services.json` |
-| 3 | Лента с данными веб-сервиса | `/feed`, backend запущен |
-| 4 | Плитка с данными веб-сервиса и параметрами фильтра | `/tile`, Network → `GET /api/services?...` |
-| 5 | Авторизация и переключение меню на «Выход» | `/login`, затем меню создателя |
-| 6 | Страница добавления и форма создания черновика | `/add` |
-| 7 | Изменённые записи БД и соответствующие карточки на фронтенде | PostgreSQL/Adminer и `/tile` |
-| 8 | Логическое удаление / изменение лайка в БД и на фронтенде | `/tile` и `/feed/:id` |
-| 9 | Состояние Redux после F5 — гость; сессия осталась | Redux DevTools; Application → Cookies → `session_id` (HttpOnly) |
-| 10 | Запрос плитки создателя с cookie `session_id` и признаком `is_creator` | Insomnia/Postman: заголовок `Cookie: session_id=<value>`, `GET /api/services` |
-| 11 | Все slice и состояние store | `src/store/authSlice.ts`, `filtersSlice.ts`, `servicesSlice.ts`, `store.ts` |
-| 12 | Axios в сгенерированном REST-клиенте и отдельном auth-клиенте | `src/api/generated/BackendServicesApi.ts`, `src/api/generated/Api.ts`, `src/api/authApi.ts` |
-| 13 | Методы API и thunk-обёртки | `src/api/generated/Api.ts`, `src/store/servicesSlice.ts` |
-| 14 | Вызов API-методов из тематических thunk-действий | `src/store/servicesSlice.ts`, `fetchServices`, `createServiceDraft`, `toggleServiceLike` |
-| 15 | AJAX к FastAPI через Vite proxy | DevTools → Network → `/api/...` |
-| 16 | Имя и адрес изображения/видео из MinIO через S3 proxy | DevTools → Network → `/s3/...`, `src/utils/media.ts`, `vite.config.ts` |
+ER-модель, схема типов Redux и последовательности API сверены с исходниками frontend и backend ветки `SPA_backend_swagger`:
 
-Перед скриншотами 1–2 остановить FastAPI: гостевой frontend должен перейти на `public/mock/services.json`. Для скриншотов 3–8 запустить backend ветки `SPA_backend_swagger`, PostgreSQL, Redis и MinIO; зарегистрировать пользователя, войти и создать несколько факторов. Для скриншота 9 выполнить F5: Redux станет гостевым, а в Application → Cookies останется HttpOnly `session_id`. Для скриншота 10 скопировать значение `session_id` из Application → Cookies и добавить в Postman/Insomnia заголовок `Cookie: session_id=<value>`; вызвать `GET /api/services`, у собственного фактора должно быть `is_creator: 1`. Перед скриншотами 12–14 запустить `npm run generate-api` при работающем backend.
+![ER-модель](docs/lab6-er.svg)
+
+![Типы приложения и Redux store](docs/lab6-classes.svg)
+
+![Последовательность регистрации и авторизации](docs/lab6-sequence-auth.svg)
+
+![Последовательность создания черновика и публикации](docs/lab6-sequence-publish.svg)
+
+## 7. Порядок скриншотов для задания PWA/HTTPS
+
+Подробная последовательность из 17 кадров соответствует заданию из сообщения пользователя и находится в [`docs/lab7-setup.md`](docs/lab7-setup.md): Pages/mock и установка PWA; фильтрация и сохранение Redux-фильтра после перехода в подробности; адаптивный режим; подключение телефона к backend через LAN IP; авторизация и три backend-страницы; сертификат и HTTPS; размеры карточек, колонок и отступов.
+
+Для отдельной защиты SPA/backend-интеграции см. `docs/requirements-matrix.md` и `docs/review-remarks.md`: там описаны вход/регистрация, API, Redux thunk и создание/публикация фактора. Полное распределение требований публичных ЛР‑6/7/8 и недостающие предметные функции перечислены в матрице и отчёте аудита.
 
 ## 8. Контрольные вопросы
 
@@ -173,33 +173,103 @@ FSD (Feature-Sliced Design) — архитектурный подход к ор�
 ```text
 src/
 ├── api/
-│   ├── generated/Api.ts
-│   ├── generated/BackendServicesApi.ts
+│   ├── generated/
+│   │   └── Api.ts
 │   ├── authApi.ts
 │   └── index.ts
 ├── components/
+├── config/
 ├── pages/
-│   ├── AddServicePage.tsx
-│   ├── FeedPage.tsx
-│   ├── LoginPage.tsx
-│   └── TilePage.tsx
 ├── store/
-│   ├── authSlice.ts
-│   ├── filtersSlice.ts
-│   ├── servicesSlice.ts
-│   ├── session.ts
-│   ├── hooks.ts
-│   └── store.ts
 ├── types/
-│   ├── index.ts
-│   └── service.ts
 └── utils/
-scripts/generate-api.mjs
-openapi.data-growth.json
-vite.config.ts
+scripts/
+├── generate-api.mjs
+└── copy-spa-fallback.mjs
+docs/
+└── Data_Growth_Forecast_Diagrams.drawio
 ```
-
 
 ### Формат ошибок FastAPI
 
 Для `HTTPException` фронтенд читает `detail`, для сетевых ошибок показывает сообщение Axios. Формы service response сверяются с DTO backend: список возвращает массив, feed/draft — DTO, like — объект `{like, likes_count}`, удаление — `204 No Content`. Фронтенд не требует универсальной обёртки `{status, data}` для этих методов. Совместимые типы `ApiEnvelope` и `ApiEnvelop` экспортируются из `src/types/service.ts` для кода, которому действительно нужен envelope; это не меняет фактические ответы REST API.
+
+
+## 10. Задание PWA/адаптивности/Pages/HTTPS (в сообщении пользователя — ЛР‑7)
+
+> В переданном задании этот блок назван ЛР‑7. В текущей публичной методичке `iu5git/Web` 2026 адаптивность/PWA/Pages указаны в ЛР‑8; публичная ЛР‑7 посвящена интерфейсу заявок, а ЛР‑6 включает CLIP image-search. Сохранены требования и нумерация из вашего задания; разницу с публичной программой и не реализованные backend-зависимые пункты см. в [`docs/lab6-lab7-delivery.md`](docs/lab6-lab7-delivery.md).
+
+### 10.1. GitHub Pages: только mock
+
+GitHub Pages публикует только статический frontend. Для него используется команда:
+
+```bash
+npm run build:pages
+npm run deploy
+```
+
+`build:pages` выставляет `BASE_URL=/Data_Growth_Forecast_Frontend/`, а `deploy` копирует `dist/index.html` в `dist/404.html` для вложенных маршрутов React Router и отправляет сборку в ветку `gh-pages`. После включения **Settings → Pages → Deploy from a branch → `gh-pages` → `/ (root)`** приложение доступно по адресу:
+
+`https://mrvova1.github.io/Data_Growth_Forecast_Frontend/`
+
+Сборка Pages работает только с `public/mock/services.json`: `IS_STATIC_DEMO` включает mock-режим для ленты и плитки, а маршруты входа и добавления не обращаются к недоступному на Pages backend. В нижней панели отображается `Mock`. GitHub Pages не запускает FastAPI, PostgreSQL, Redis или MinIO.
+
+### 10.2. PWA
+
+`vite-plugin-pwa` формирует `manifest.webmanifest` и service worker. В manifest заданы имя приложения, описание, `start_url`, `scope`, режим `standalone`, цвет темы и иконки `pwa-192x192.png` / `pwa-512x512.png`. Service worker регистрируется в `src/main.tsx` через `registerSW({ immediate: true })`; в precache включены frontend assets и mock JSON. После публикации Pages открыть адрес на телефоне и выбрать в меню браузера `Установить приложение` / `Добавить на главный экран`.
+
+### 10.3. HTTPS и reverse proxy на Node.js
+
+Vite поднимается с `host: 0.0.0.0`, портом `3000` и `vite-plugin-mkcert`. Сервер принимает HTTPS с браузера телефона; frontend вызывает относительные `/api/*` и `/s3/*`, а Vite proxy пересылает их на локальные сервисы ноутбука:
+
+- `/api` → `VITE_API_TARGET=http://127.0.0.1:8000` (FastAPI);
+- `/s3` → `VITE_S3_TARGET=http://127.0.0.1:9000` (MinIO).
+
+Таким образом, браузер телефона не отправляет запросы прямо на HTTP backend: соединение браузер → Node.js защищено HTTPS, а HTTP используется только внутри ноутбука между reverse proxy и локальными сервисами. Телефон и ноутбук должны находиться в одной локальной сети. На телефоне устанавливается доверенный `.cert/rootCA.pem`; закрытый `.cert/rootCA-key.pem` не копируется и не коммитится. Каталог `.cert/` создаётся плагином и исключён из Git. Полная инструкция приведена в `docs/lab7-setup.md`.
+
+### 10.4. Адаптивность
+
+| Параметр | Значение в CSS | Назначение |
+|---|---|---|
+| Минимальная ширина карточки | `270px` | `repeat(auto-fit, minmax(min(100%, 270px), 1fr))` |
+| Отступ между карточками | `9px` до `370px`, `13px` до `460px`, `16px` базово, `18px` от `700px`, `20px` от `1080px` | Настройка плотности сетки |
+| Узкий телефон | до `460px` | одна колонка карточек, поля формы в один столбец |
+| Узкие элементы фильтра | до `420px` | уплотняется сетка контролов фильтра |
+| Низкий viewport | высота до `600px` | уменьшаются верхняя панель, нижняя навигация и вертикальные отступы |
+| Планшет/широкий телефон | от `700px` | оболочка приложения до `1180px`, 2–3 колонки при наличии ширины |
+| Desktop | от `1080px` | сетка `auto-fit`; в оболочке до `1180px` реально помещается до 3 карточек по 270px |
+
+Количество колонок зависит от ширины контейнера, а не задаётся как фиксированное число: при минимуме 270px браузер создаёт столько колонок, сколько помещается после вычета gap и внутренних отступов. На узком мобильном экране действует отдельное правило одной колонки.
+
+### 10.5. Диаграмма развёртывания
+
+![Диаграмма развёртывания ЛР7](docs/lab7-deployment.svg)
+
+### 10.6. Скриншоты ЛР‑7
+
+Порядок из 17 скриншотов, включая установку PWA, сохранение фильтра после перехода в подробности и обратно, адаптивный режим, работу через IP ноутбука, HTTPS и точные размеры сетки: `docs/lab7-setup.md`.
+
+## 11. Контрольные вопросы к PWA/адаптивности (в публичной методичке — ЛР‑8; в переданном задании — ЛР‑7)
+
+**1. Что такое Flux?**
+
+Flux — архитектура однонаправленного потока данных: View отправляет action через dispatcher, store обновляет состояние, затем View получает новое состояние. Redux использует этот принцип, но сводит dispatcher/store/reducer к формализованной модели с одним централизованным store.
+
+**2. Из чего состоит схема Redux (store, reducer, dispatch, action)?**
+
+`store` хранит текущее состояние приложения; `action` описывает событие (объект с `type` и данными); `dispatch(action)` передаёт action в Redux; `reducer(state, action)` вычисляет новое состояние. React подписывается на store и перерисовывает необходимые компоненты. Асинхронный thunk выполняет побочную операцию и затем dispatch-ит обычные actions `pending`, `fulfilled` или `rejected`.
+
+**3. Какие существуют виды нативных и устанавливаемых приложений?**
+
+- Native — отдельное приложение для конкретной ОС, использующее её SDK (например, Swift/SwiftUI для iOS, Kotlin для Android).
+- Cross-platform — один проект для нескольких ОС (например, Flutter или React Native).
+- Desktop web-wrapper — веб-интерфейс в настольной оболочке, например Tauri или Electron; Tauri использует WebView и системный backend на Rust.
+- PWA — веб-приложение с manifest и service worker, которое браузер может установить на главный экран и запускать в отдельном окне; при этом оно остаётся web-приложением.
+
+**4. Что такое GitHub Pages?**
+
+GitHub Pages — хостинг статических файлов сайта из репозитория или ветки публикации. Он отдаёт HTML, CSS, JS и другие assets, но не запускает FastAPI/Node backend как серверный процесс. Поэтому в этой работе на Pages работает mock-режим, а backend-сценарий запускается на ноутбуке через локальный HTTPS reverse proxy.
+
+**5. Как устроена адаптивная сетка приложения?**
+
+CSS Grid использует `repeat(auto-fit, minmax(min(100%, 270px), 1fr))`. Минимум карточки равен 270px, браузер вычисляет количество колонок из ширины родителя; на экранах до 460px явно устанавливается одна колонка. Дополнительные breakpoints 700px и 1080px изменяют ширину оболочки, gap и размеры элементов.

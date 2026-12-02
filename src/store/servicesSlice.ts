@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { api } from '../api';
+import { IS_STATIC_DEMO } from '../config/runtime';
 import type { BackendDraftDto, BackendServiceDto, Service, ServiceFilters, CreateDraftRequest, PublishDraftRequest, LikeResult } from '../types/service';
 
 interface ServicesState {
@@ -61,11 +62,19 @@ function normalizeService(
     growth_coefficient: item.growth_coefficient ?? null,
     storage_impact_coefficient: item.storage_impact_coefficient ?? null,
     created_at: item.created_at ?? new Date().toISOString(),
-    formed_at: 'formed_at' in item ? item.formed_at : null,
-    likes_count: 'likes_count' in item ? item.likes_count : 0,
-    is_creator: 'is_creator' in item ? item.is_creator : 0,
-    is_liked: 'is_liked' in item ? item.is_liked : 0,
+    formed_at: item.formed_at ?? null,
+    likes_count: item.likes_count ?? 0,
+    is_creator: item.is_creator === 1 ? 1 : 0,
+    is_liked: item.is_liked === 1 ? 1 : 0,
   };
+}
+
+const staticMockUrl = `${import.meta.env.BASE_URL}mock/services.json`;
+
+
+async function loadMockServices(): Promise<BackendServiceDto[]> {
+  const response = await axios.get<BackendServiceDto[]>(staticMockUrl);
+  return response.data;
 }
 
 function locallyFilter(items: Service[], filters: ServiceFilters): Service[] {
@@ -85,6 +94,15 @@ export const fetchServices = createAsyncThunk<
     ...(filters.minGrowth ? { growth_coefficient_min: Number(filters.minGrowth) } : {}),
     ...(filters.maxGrowth ? { growth_coefficient_max: Number(filters.maxGrowth) } : {}),
   };
+  if (IS_STATIC_DEMO) {
+    try {
+      const items = (await loadMockServices()).map((item) => normalizeService(item));
+      return { items: locallyFilter(items, filters), dataSource: 'mock' };
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, 'Не удалось загрузить mock-коллекцию GitHub Pages.'));
+    }
+  }
+
   try {
     // Backend returns a bare list[ServiceOut], not {status, data}.
     // withCredentials is configured in the generated API client for session_id.
@@ -98,9 +116,9 @@ export const fetchServices = createAsyncThunk<
       return rejectWithValue(getErrorMessage(error, 'Не удалось загрузить факторы с сервера.'));
     }
     try {
-      const response = await axios.get<BackendServiceDto[]>('/mock/services.json');
+      const items = await loadMockServices();
       return {
-        items: locallyFilter(response.data.map((item) => normalizeService(item)), filters),
+        items: locallyFilter(items.map((item) => normalizeService(item)), filters),
         dataSource: 'mock',
       };
     } catch (mockError) {
@@ -114,13 +132,28 @@ export const fetchFeed = createAsyncThunk<
   { id?: number; next?: boolean; isAuthenticated: boolean },
   { rejectValue: string }
 >('services/fetchFeed', async ({ id, next, isAuthenticated }, { rejectWithValue }) => {
+  if (IS_STATIC_DEMO) {
+    try {
+      const items = (await loadMockServices()).map((item) => normalizeService(item));
+      if (!items.length) return null;
+      if (id === undefined) return items[0] ?? null;
+      if (next) {
+        const currentIndex = items.findIndex((item) => item.id === id);
+        return currentIndex >= 0 ? items[currentIndex + 1] ?? items[0] ?? null : items[0] ?? null;
+      }
+      return items.find((item) => item.id === id) ?? null;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, 'Не удалось загрузить mock-коллекцию GitHub Pages.'));
+    }
+  }
+
   try {
     // Actual backend routes:
     // GET /api/services/feed               -> first published factor
     // GET /api/services/feed/{id}?next=true -> next factor (wraps to the first at end)
     const response = id === undefined
       ? await api.services.servicesFeedFirst()
-      : await api.services.servicesFeedById(id, Boolean(next));
+      : await api.services.servicesFeedById(id, { next: Boolean(next) });
     return normalizeService(response.data);
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) return null;
@@ -131,8 +164,8 @@ export const fetchFeed = createAsyncThunk<
     // The feed can be opened directly: its guest mock fallback does not depend
     // on opening the tile page or preloading Redux.services.items first.
     try {
-      const response = await axios.get<BackendServiceDto[]>('/mock/services.json');
-      const items = response.data.map((item) => normalizeService(item));
+      const mockItems = await loadMockServices();
+      const items = mockItems.map((item) => normalizeService(item));
       if (!items.length) return null;
       if (id === undefined) return items[0] ?? null;
       if (next) {
@@ -163,13 +196,14 @@ export const fetchDraft = createAsyncThunk<Service | null, boolean, { rejectValu
 export const createServiceDraft = createAsyncThunk<Service, { data: CreateDraftRequest; isAuthenticated: boolean }, { rejectValue: string }>(
   'services/createDraft', async ({ data, isAuthenticated }, { rejectWithValue }) => {
     if (!isAuthenticated) return rejectWithValue('Для создания фактора необходимо войти.');
-    const formData = new FormData();
-    formData.append('growth_factor_name', data.growth_factor_name);
-    formData.append('image_file', data.image_file);
-    formData.append('video_file', data.video_file);
     try {
-      // POST returns DraftOut directly; file upload fields match FastAPI Form/File names.
-      const response = await api.services.servicesCreate(formData);
+      // Swagger's FastAPI UploadFile fields are generated as File; the Axios
+      // client serializes this object to multipart/form-data with the right boundary.
+      const response = await api.services.servicesCreate({
+        growth_factor_name: data.growth_factor_name,
+        image_file: data.image_file,
+        video_file: data.video_file,
+      });
       return normalizeService(response.data, 'черновик');
     } catch (error) {
       return rejectWithValue(getErrorMessage(error, 'Не удалось создать черновик.'));

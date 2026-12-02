@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph Phone["Телефон / браузер"]
+      Browser["Browser / установленная PWA"]
+      PagesApp["React SPA + Redux + Axios
+Pages build: только mock"]
+    end
+    subgraph Pages["GitHub Pages · HTTPS :443"]
+      Static["HTML / JS / CSS / manifest / service worker
+mock/services.json; статический хостинг"]
+    end
+    subgraph Laptop["Ноутбук · локальная сеть"]
+      Node["Node.js / Vite HTTPS proxy
+0.0.0.0:3000 · mkcert certificate
+отдаёт SPA браузеру телефона"]
+      Proxy["Proxy routes
+/api/* → FastAPI :8000
+/s3/* → MinIO :9000"]
+    end
+    subgraph Backend["Backend и хранилища"]
+      FastAPI["FastAPI REST API · HTTP :8000"]
+      DB[("PostgreSQL · TCP :5432")]
+      Redis[("Redis · TCP :6379")]
+      Minio[("MinIO · S3 HTTP :9000")]
+    end
+    Browser -->|HTTPS :443 · static + mock| Static
+    Browser -->|HTTPS :3000 · laptop LAN IP + trusted CA| Node
+    Node -->|serves SPA| Browser
+    Node --> Proxy
+    Proxy -->|HTTP :8000 · REST API| FastAPI
+    Proxy -->|HTTP :9000 · S3 media| Minio
+    FastAPI -->|SQL| DB
+    FastAPI -->|session key/value| Redis
+    FastAPI -->|S3 API| Minio

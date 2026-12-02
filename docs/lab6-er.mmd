@@ -1,0 +1,27 @@
+erDiagram
+    USERS ||--o{ GROWTH_FACTORS : creates
+    USERS ||--o{ LIKES : adds
+    GROWTH_FACTORS ||--o{ LIKES : receives
+    USERS {
+      int id PK
+      varchar(50) username UK
+      varchar(255) password_hash
+    }
+    GROWTH_FACTORS {
+      int id PK
+      varchar(100) growth_factor_name
+      varchar(500) growth_factor_description
+      varchar(20) growth_factor_status
+      varchar(255) image_key
+      varchar(255) video_key
+      float growth_coefficient
+      float storage_impact_coefficient
+      datetime created_at
+      int creator_user_id FK
+      datetime formed_at
+    }
+    LIKES {
+      int id PK
+      int user_id FK
+      int growth_factor_id FK
+    }

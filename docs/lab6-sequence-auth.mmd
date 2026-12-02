@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor Admin as Администраторы БД
+    participant UI as LoginPage
+    participant Auth as authApi (Axios)
+    participant Proxy as Node.js HTTPS proxy
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant Redis as Redis session store
+    Admin->>UI: Нажать «Регистрация» / заполнить форму
+    UI->>Auth: register(username, password)
+    Auth->>Proxy: POST /api/users/register
+    Proxy->>API: HTTP POST /api/users/register
+    API->>DB: Создать пользователя, сохранить password_hash
+    DB-->>API: User
+    API-->>UI: Успешная регистрация
+    Admin->>UI: Нажать «Вход» / отправить форму
+    UI->>Auth: login(username, password)
+    Auth->>Proxy: POST /api/users/login
+    Proxy->>API: HTTP POST /api/users/login
+    API->>DB: Найти пользователя и проверить пароль
+    API->>Redis: Создать серверную сессию
+    API-->>UI: Set-Cookie session_id (HttpOnly)
+    UI->>Auth: me()
+    Auth->>Proxy: GET /api/users/me + cookie
+    Proxy->>API: HTTP GET /api/users/me
+    API->>Redis: Проверить session_id
+    API-->>UI: UserOut {id, username}
+    UI-->>Admin: Redux auth = creator

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Alert, Button, Spinner } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchFeed, toggleServiceLike } from '../store/servicesSlice';
 import { DEFAULT_VIDEO, getImageSource, getVideoSource } from '../utils/media';
@@ -9,6 +9,8 @@ import { DEFAULT_VIDEO, getImageSource, getVideoSource } from '../utils/media';
 export function FeedPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = (location.state as { returnTo?: string } | null)?.returnTo ?? '/tile';
   const { id } = useParams<{ id: string }>();
   const { isAuthenticated } = useAppSelector((state) => state.auth);
   const { activeFeed, loadingCount, error } = useAppSelector((state) => state.services);
@@ -63,10 +65,15 @@ export function FeedPage() {
   return (
     <section className="feed-page">
       <div className="page-heading page-heading--feed">
-        <div><div className="eyebrow">ФАКТОРЫ РОСТА ОБЪЁМА ДАННЫХ</div><h1>{id ? 'Просмотр фактора' : 'Лента'}</h1></div>
+        <div><div className="eyebrow">ФАКТОРЫ РОСТА ОБЪЁМА ДАННЫХ</div><h1>{id ? 'Подробнее о факторе' : 'Лента'}</h1></div>
         <span className="counter-pill">ID {current.id}</span>
       </div>
       {error && <Alert variant="danger" className="py-2">{error}</Alert>}
+      {id && (
+        <Button variant="outline-light" className="feed-back-button" onClick={() => navigate(returnTo)}>
+          ← Назад к плитке
+        </Button>
+      )}
       <article className="feed-card">
         {videoFallbackFailed ? (
           <img className="feed-card__video feed-card__fallback-image" src={getImageSource(current.image_url)} alt={current.growth_factor_name} />

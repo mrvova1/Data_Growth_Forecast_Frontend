@@ -1,67 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img" aria-labelledby="title desc">
-  <title id="title">Диаграмма прецедентов интерфейса React</title>
-  <desc id="desc">Гость просматривает ленту и плитку, фильтрует факторы и входит. Создатель дополнительно добавляет, публикует, оценивает и удаляет собственные факторы, а также выходит из системы.</desc>
-  <rect width="1400" height="940" fill="#ffffff"/>
-  <defs>
-    <style>
-      .sys{fill:#fff;stroke:#222;stroke-width:3}.uc{fill:#f7f7f7;stroke:#222;stroke-width:2.5}
-      .actor{stroke:#222;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-      .edge{stroke:#555;stroke-width:2.2;fill:none}.t{font-family:Arial,sans-serif;fill:#111}
-      .h{font-size:28px;font-weight:700}.a{font-size:24px;font-weight:600}.u{font-size:21px;text-anchor:middle}
-      .note{font-size:18px;fill:#555}
-    </style>
-  </defs>
-  <rect x="250" y="75" width="900" height="815" rx="12" class="sys"/>
-  <text x="700" y="115" text-anchor="middle" class="t h">React SPA — интерфейс факторов роста</text>
-
-  <!-- actors -->
-  <g class="actor">
-    <circle cx="125" cy="330" r="27"/>
-    <path d="M125 357 L125 445 M80 390 L170 390 M125 445 L85 510 M125 445 L165 510"/>
-    <circle cx="1275" cy="330" r="27"/>
-    <path d="M1275 357 L1275 445 M1230 390 L1320 390 M1275 445 L1235 510 M1275 445 L1315 510"/>
-  </g>
-  <text x="125" y="555" text-anchor="middle" class="t a">Гость</text>
-  <text x="1275" y="555" text-anchor="middle" class="t a">Создатель</text>
-
-  <!-- use cases -->
-  <g class="uc">
-    <ellipse cx="470" cy="210" rx="165" ry="48"/>
-    <ellipse cx="850" cy="210" rx="165" ry="48"/>
-    <ellipse cx="470" cy="335" rx="165" ry="48"/>
-    <ellipse cx="850" cy="335" rx="165" ry="48"/>
-    <ellipse cx="660" cy="460" rx="165" ry="48"/>
-    <ellipse cx="470" cy="585" rx="165" ry="48"/>
-    <ellipse cx="850" cy="585" rx="165" ry="48"/>
-    <ellipse cx="470" cy="710" rx="165" ry="48"/>
-    <ellipse cx="850" cy="710" rx="165" ry="48"/>
-    <ellipse cx="660" cy="815" rx="165" ry="48"/>
-  </g>
-  <g class="t u">
-    <text x="470" y="218">Просмотреть ленту</text>
-    <text x="850" y="218">Просмотреть плитку</text>
-    <text x="470" y="343">Фильтровать факторы</text>
-    <text x="850" y="343">Открыть карточку</text>
-    <text x="660" y="468">Войти / зарегистрироваться</text>
-    <text x="470" y="593">Создать черновик</text>
-    <text x="850" y="593">Опубликовать фактор</text>
-    <text x="470" y="718">Поставить / убрать лайк</text>
-    <text x="850" y="718">Удалить свой фактор</text>
-    <text x="660" y="823">Выйти из системы</text>
-  </g>
-
-
-  <!-- guest links -->
-  <g class="edge">
-    <path d="M152 330 L305 210"/><path d="M152 340 L685 210"/>
-    <path d="M152 355 L305 335"/><path d="M152 365 L685 335"/>
-    <path d="M152 380 L495 460"/>
-  </g>
-  <!-- creator links -->
-  <g class="edge">
-    <path d="M1248 330 L1015 210"/><path d="M1248 340 L1015 335"/>
-    <path d="M1248 355 L825 460"/><path d="M1248 370 L635 585"/>
-    <path d="M1248 380 L1015 585"/><path d="M1248 395 L635 710"/>
-    <path d="M1248 405 L1015 710"/><path d="M1248 420 L825 815"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1260" viewBox="0 0 1700 1260">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#526579"/></marker>
+  <marker id="arrowBoth" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#526579"/></marker>
+  <style>
+    text { font-family: 'DejaVu Sans', Arial, sans-serif; fill:#17212b; }
+    .title {font-size:34px;font-weight:700;}
+    .subtitle {font-size:18px;fill:#536170;}
+    .panel {fill:#fbfcfd;stroke:#8799a8;stroke-width:2.2;}
+    .panel-title {font-size:24px;font-weight:700;fill:#344454;}
+    .entity {fill:#f7f9fb;stroke:#536579;stroke-width:2.2;}
+    .entity-head {fill:#dce8f0;}
+    .class-head {fill:#e5edf3;}
+    .state-head {fill:#f4ecd9;}
+    .api-head {fill:#e4f0e2;}
+    .node-title {font-size:24px;font-weight:700;}
+    .body {font-size:19px;}
+    .small {font-size:16px;fill:#536170;}
+    .edge {fill:none;stroke:#526579;stroke-width:2.4;}
+    .edge-dash {fill:none;stroke:#526579;stroke-width:2.4;stroke-dasharray:8 7;}
+    .badge {fill:#ffffff;stroke:#b7c3cd;stroke-width:1.5;}
+    .badge-text {font-size:17px;font-weight:700;}
+    .actor {stroke:#273746;stroke-width:5;fill:none;stroke-linecap:round;}
+    .usecase {fill:#eef4f7;stroke:#526579;stroke-width:2.3;}
+  </style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="850.0" y="54" text-anchor="middle" class="title">Диаграмма прецедентов — интерфейс администраторов БД</text><text x="850.0" y="88" text-anchor="middle" class="subtitle">Каждый прецедент назван по действию пользователя в интерфейсе</text><rect x="385" y="125" width="1260" height="1085" rx="22" fill="#ffffff" stroke="#8496a6" stroke-width="2.4"/><text x="1015" y="165" text-anchor="middle" class="panel-title">Приложение «Прогноз роста объёма данных»</text><circle cx="160" cy="520" r="34" fill="#ffffff" stroke="#273746" stroke-width="5"/><path d="M160 554 V660 M112 596 H208 M160 660 L118 720 M160 660 L202 720" class="actor"/><text x="160" y="765" text-anchor="middle" class="node-title">Администраторы</text><text x="160" y="797" text-anchor="middle" class="node-title">БД</text><path d="M208 596 H445" class="edge" /><path d="M445 250 V1080" class="edge" /><path d="M445 210 H1030" class="edge" /><path d="M1030 210 V1080" class="edge" /><path d="M445 285 H510" class="edge" /><ellipse cx="720" cy="285" rx="205" ry="48" class="usecase"/><text x="720" y="293" text-anchor="middle" class="body">Нажать «Лента»</text><path d="M445 440 H510" class="edge" /><ellipse cx="720" cy="440" rx="205" ry="48" class="usecase"/><text x="720" y="448" text-anchor="middle" class="body">Нажать «Плитка»</text><path d="M445 595 H510" class="edge" /><ellipse cx="720" cy="595" rx="205" ry="48" class="usecase"/><text x="720" y="603" text-anchor="middle" class="body">Нажать «Подробнее»</text><path d="M445 750 H510" class="edge" /><ellipse cx="720" cy="750" rx="205" ry="48" class="usecase"/><text x="720" y="758" text-anchor="middle" class="body">Нажать «Применить фильтр»</text><path d="M445 905 H510" class="edge" /><ellipse cx="720" cy="905" rx="205" ry="48" class="usecase"/><text x="720" y="913" text-anchor="middle" class="body">Нажать «Сбросить»</text><path d="M445 1060 H510" class="edge" /><ellipse cx="720" cy="1060" rx="205" ry="48" class="usecase"/><text x="720" y="1068" text-anchor="middle" class="body">Нажать «Вход»</text><path d="M1030 285 H1080" class="edge" /><ellipse cx="1350" cy="285" rx="235" ry="48" class="usecase"/><text x="1350" y="293" text-anchor="middle" class="body">Нажать «Регистрация»</text><path d="M1030 440 H1080" class="edge" /><ellipse cx="1350" cy="440" rx="235" ry="48" class="usecase"/><text x="1350" y="448" text-anchor="middle" class="body">Нажать «Создать черновик»</text><path d="M1030 595 H1080" class="edge" /><ellipse cx="1350" cy="595" rx="235" ry="48" class="usecase"/><text x="1350" y="603" text-anchor="middle" class="body">Нажать «Опубликовать фактор»</text><path d="M1030 750 H1080" class="edge" /><ellipse cx="1350" cy="750" rx="235" ry="48" class="usecase"/><text x="1350" y="758" text-anchor="middle" class="body">Нажать «Лайк / Убрать лайк»</text><path d="M1030 905 H1080" class="edge" /><ellipse cx="1350" cy="905" rx="235" ry="48" class="usecase"/><text x="1350" y="913" text-anchor="middle" class="body">Нажать «Удалить»</text><path d="M1030 1060 H1080" class="edge" /><ellipse cx="1350" cy="1060" rx="235" ry="48" class="usecase"/><text x="1350" y="1068" text-anchor="middle" class="body">Нажать «Выход»</text><text x="1015" y="1175" text-anchor="middle" class="small">Прецеденты ограничены действиями и кнопками, доступными в интерфейсе</text></svg>

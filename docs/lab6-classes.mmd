@@ -1,0 +1,35 @@
+classDiagram
+    direction LR
+    class FeedPage { +loadFeed(id) +goNext() +toggleLike() }
+    class TilePage { +applyFilter() +resetFilter() +openDetails(id) }
+    class LoginPage { +register() +login() }
+    class AddServicePage { +createDraft(FormData) +publishDraft() }
+    class ServiceCard { +openDetails() +deleteOwnFactor() }
+    class ServiceFilters { +minGrowth +maxGrowth +onApply() +onReset() }
+    class BottomNav { +navigate() +logout() }
+    class AuthApi { +register() +login() +me() +logout() }
+    class GeneratedApi { +servicesList() +servicesFeedFirst() +servicesFeedById() +servicesCreate() +servicesDraft() +servicesPublishDraft() +servicesLike() +servicesDelete() }
+    class AuthState { +isAuthenticated +user +loading +error }
+    class FiltersState { +minGrowth +maxGrowth }
+    class ServicesState { +items +activeFeed +draft +loadingCount +dataSource }
+    class ReduxStore { +dispatch(action) +getState() }
+    class UserOut { +id +username }
+    class ServiceOut { +id +growth_factor_name +growth_factor_description +image_url +video_url +growth_coefficient +storage_impact_coefficient +likes_count +is_creator +is_liked }
+    class DraftOut { +id +growth_factor_name +image_url +video_url +created_at }
+    class LikeOut { +like +likes_count }
+    FeedPage ..> ReduxStore : dispatch thunk
+    TilePage ..> ReduxStore : dispatch actions / thunk
+    AddServicePage ..> ReduxStore : dispatch thunk
+    LoginPage ..> AuthApi : direct Axios
+    BottomNav ..> AuthApi : logout via Axios
+    ServiceCard ..> TilePage : props / navigation
+    ServiceFilters ..> TilePage : props / callbacks
+    ReduxStore *-- AuthState
+    ReduxStore *-- FiltersState
+    ReduxStore *-- ServicesState
+    ServicesState o-- ServiceOut
+    ServicesState o-- DraftOut
+    GeneratedApi ..> ServiceOut : DTO
+    GeneratedApi ..> DraftOut : DTO
+    GeneratedApi ..> LikeOut : DTO
+    AuthApi ..> UserOut : DTO
